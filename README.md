@@ -1,5 +1,7 @@
 # חדרים פנויים — גבעת רם והר הצופים
 
+Working on it with an AI assistant? Rules, routines and decisions are in [AGENTS.md](AGENTS.md).
+
 Pick a room or hall at Givat Ram or Mount Scopus (toggle at the top) and see when lectures and recitations occupy it. You can also go the other way: pick a building and a time and see which rooms are free. The data comes from the [Hebrew University Shnaton](https://shnaton.huji.ac.il/).
 
 - `index.html`, `app.js`, `style.css`: the page (static, GitHub Pages)
