@@ -16,6 +16,7 @@ concurrency:
 jobs:
   refresh:
     runs-on: ubuntu-latest
+    timeout-minutes: 120
     steps:
       # actions pinned to exact commits (a tag can be moved; a commit can't)
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -25,6 +26,10 @@ jobs:
       - run: node tools/rooms.mjs
         env:
           TZ: Asia/Jerusalem
+          # the Shnaton is down some mornings: try again later, and fail (= an email) only when the
+          # data hasn't been updated for more than 3 days
+          RETRY_MINUTES: '5,15,30'
+          MAX_AGE_DAYS: '3'
       # commit only when the Shnaton actually changed (the script leaves data/ alone otherwise)
       - run: |
           if git diff --quiet -- data/; then echo "no change"; exit 0; fi

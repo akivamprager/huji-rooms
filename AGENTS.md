@@ -45,6 +45,9 @@ free services only. Plain ES modules, no framework.
 - The script refuses to save when many requests fail or when a campus loses more than half of its
   entries, because the API sometimes answers with sessions missing. If the job fails for that
   reason, check the Shnaton by hand before using `FORCE=true`.
+- The Shnaton is down some mornings. The daily job then tries again for about an hour and only leaves a
+  warning in its run; it fails, and GitHub emails the maintainer, when the data hasn't been updated for more
+  than 3 days (`RETRY_MINUTES`, `MAX_AGE_DAYS` in `data.yml`). So a failure email needs attention.
 - API quirks: no CORS, `courseIds` is limited to 200 characters per request, and Givat Ram is campus `1`
   ("אדמונד י' ספרא"), Mount Scopus `0`. In a sandbox with a proxy, Node needs `NODE_USE_ENV_PROXY=1`.
 - No teacher names or emails are kept, although the API returns them.

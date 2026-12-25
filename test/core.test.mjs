@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { decode, statusAt, freeRooms, searchRooms, dayOf, weekday, eventsOn, distance, walkMinutes, nearestFree, decodePaths, walkingDistances } from '../core.js';
-import { buildRooms, chunkIds, dayNum, fixUndefinedBuildings } from '../tools/rooms.mjs';
+import { buildRooms, chunkIds, dayNum, daysOld, fixUndefinedBuildings } from '../tools/rooms.mjs';
 
 const room = (id, name, campus = '1', b = '10') => ({ id, name: { he: name }, building: { code: b, name: { he: 'פלדמן' }, campus: { code: campus } } });
 const A = room(1, 'פלדמן א');
@@ -128,4 +128,10 @@ test('standing in a building whose paths are outside: walk straight in, not out 
   assert.ok(Math.abs(walkingDistances(g, outside)[7] - 10) < 1);
   const far = [o[0], o[1] - m2lon(70)]; // 50 m from the wall: must use the path (no shortcut)
   assert.ok(walkingDistances(g, far)[7] > 100);
+});
+
+test('daysOld: the older campus counts, and a missing date is never "recent"', () => {
+  const now = Date.parse('2026-12-25T06:00:00Z');
+  assert.equal(daysOld(['2026-12-25T06:00:00Z', '2026-12-23T06:00:00Z'], now), 2);
+  assert.equal(daysOld([undefined, '2026-12-25T06:00:00Z'], now) <= 3, false);
 });

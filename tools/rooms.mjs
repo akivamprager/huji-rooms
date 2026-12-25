@@ -126,10 +126,37 @@ async function getJson(url, opts = {}, tries = 4) {
     try {
       const r = await fetch(url, { ...opts, signal: AbortSignal.timeout(90_000) });
       if (!r.ok) throw new Error(`${r.status} ${(await r.text()).slice(0, 120)}`);
-      return await r.json();
+      const text = await r.text();
+      if (/^\s*</.test(text)) throw new Error('the Shnaton answered with a web page instead of data (down?)');
+      return JSON.parse(text);
     } catch (err) {
-      if (i >= tries) throw err;
+      if (i >= tries) throw err.cause?.code ? new Error(`${err.message} (${err.cause.code})`) : err;
       await new Promise((res) => setTimeout(res, 1500 * i));
+    }
+  }
+}
+
+// The Shnaton is down some mornings. In the daily job (data.yml) a failed refresh is tried again
+// after RETRY_MINUTES ("5,15,30"); if it still fails, that's only a warning while the data is at
+// most MAX_AGE_DAYS old, so a failure email means the site is really getting out of date.
+// Run by hand, without these variables, it fails right away.
+export const daysOld = (builtAts, now = Date.now()) => Math.max(...builtAts.map((b) => (now - Date.parse(b)) / 864e5));
+
+async function run() {
+  const waits = (process.env.RETRY_MINUTES || '').split(',').filter(Boolean).map(Number);
+  for (let i = 0; ; i++) {
+    try { return await main(); } catch (err) {
+      if (i < waits.length) {
+        console.log(`${err.message} — trying again in ${waits[i]} minutes`);
+        await new Promise((res) => setTimeout(res, waits[i] * 60_000));
+        continue;
+      }
+      const max = Number(process.env.MAX_AGE_DAYS);
+      if (!max) throw err;
+      const age = daysOld(CAMPUSES.map((c) => JSON.parse(readFileSync(new URL(`../data/${c.id}.json`, import.meta.url), 'utf8')).builtAt));
+      if (!(age <= max)) throw new Error(`data is ${age.toFixed(1)} days old and the refresh keeps failing: ${err.message}`);
+      console.log(`::warning::Refresh failed (${err.message}); keeping the data from ${age.toFixed(1)} days ago`);
+      return;
     }
   }
 }
@@ -193,5 +220,5 @@ async function main() {
 }
 
 if (process.argv[1] && import.meta.url.endsWith(process.argv[1].replace(/^.*\//, ''))) {
-  main().catch((err) => { console.error(err.message); process.exit(1); });
+  run().catch((err) => { console.error(err.message); process.exit(1); });
 }
