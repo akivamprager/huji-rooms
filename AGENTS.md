@@ -45,7 +45,9 @@ free services only. Plain ES modules, no framework.
 - The script refuses to save when many requests fail or when a campus loses more than half of its
   entries, because the API sometimes answers with sessions missing. If the job fails for that
   reason, check the Shnaton by hand before using `FORCE=true`.
-- The Shnaton is down some mornings. The daily job then tries again for about an hour and only leaves a
+- The Shnaton is sometimes unreachable from GitHub although it works from Israel (the university seems to
+  block servers abroad; since 12/2026). Run `node tools/rooms.mjs` on a computer in Israel and push the
+  result. The daily job tries again for about an hour and only leaves a
   warning in its run; it fails, and GitHub emails the maintainer, when the data hasn't been updated for more
   than 3 days (`RETRY_MINUTES`, `MAX_AGE_DAYS` in `data.yml`). So a failure email needs attention.
 - API quirks: no CORS, `courseIds` is limited to 200 characters per request, and Givat Ram is campus `1`
@@ -71,4 +73,4 @@ free services only. Plain ES modules, no framework.
 
 ## Open items (update as they close)
 
-- None.
+- The daily job has been blocked since 24.12.2026 (above). If it lasts, let a Mac in Israel do the refresh.
